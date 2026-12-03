@@ -128,7 +128,7 @@
     @apply flex gap-1 rounded-control border border-divider bg-surface p-1;
   }
   .segment > button {
-    @apply min-h-[44px] min-w-[44px] flex-1 whitespace-nowrap rounded-mark px-3 text-label font-semibold text-muted transition-colors duration-quick hover:text-ink;
+    @apply min-h-[44px] min-w-[44px] flex-auto shrink-0 whitespace-nowrap rounded-mark px-3 text-label font-semibold text-muted transition-colors duration-quick hover:text-ink;
   }
   .segment > button[aria-pressed='true'] {
     @apply bg-primary-tint text-primary-hover;

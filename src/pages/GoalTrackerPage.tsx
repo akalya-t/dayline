@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, CircleDashed, CircleDot, Megaphone, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { PageFrame } from '../components/layout/PageFrame';
@@ -34,6 +34,7 @@ export const GoalTrackerPage: React.FC = () => {
   const [plans, setPlans] = useState<PromotionPlan[]>([]);
   const [smartFor, setSmartFor] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const running = useRef(false); // set at once, so a fast second click is ignored
   const flash = useToast();
   const navigate = useNavigate();
   const [filter, setFilter] = useState<'all' | GoalStatus>('all');
@@ -96,7 +97,8 @@ export const GoalTrackerPage: React.FC = () => {
   );
 
   const startPlan = async (g: Goal) => {
-    if (busy) return;
+    if (running.current) return;
+    running.current = true;
     setBusy(true);
     try {
       await settleSaves(); // the goal must be saved before a plan can point to it
@@ -105,6 +107,7 @@ export const GoalTrackerPage: React.FC = () => {
       console.error(err);
       flash('The plan was not created. Try again.', { tone: 'danger' });
     } finally {
+      running.current = false;
       setBusy(false);
     }
   };

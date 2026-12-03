@@ -47,6 +47,7 @@ export const SmartGoalsPage: React.FC = () => {
   const [tracked, setTracked] = useState<Record<string, Goal>>({});
   const [plans, setPlans] = useState<PromotionPlan[]>([]);
   const [busy, setBusy] = useState(false);
+  const running = useRef(false); // set at once, so a fast second click is ignored
   /** What the tracker was last told, per SMART goal. */
   const synced = useRef<Record<string, { goal: string; done: boolean }>>({});
 
@@ -137,7 +138,8 @@ export const SmartGoalsPage: React.FC = () => {
   };
 
   const runOnce = async (action: () => Promise<void>) => {
-    if (busy) return;
+    if (running.current) return;
+    running.current = true;
     setBusy(true);
     try {
       await settleSaves();
@@ -146,6 +148,7 @@ export const SmartGoalsPage: React.FC = () => {
       console.error(err);
       flash('That did not save. Try again.', { tone: 'danger' });
     } finally {
+      running.current = false;
       setBusy(false);
     }
   };
