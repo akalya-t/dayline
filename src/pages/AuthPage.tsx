@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { brandConfig, brandValue } from '../config/brand.config';
 import { isDemoMode, isSupabaseConfigured } from '../lib/supabase';
 import { DEMO_USERS } from '../lib/demoUsers';
+import { PoweredBy } from '../components/layout/PoweredBy';
 import { Loading, Notice } from '../components/ui';
 import { PasswordInput } from '../components/fields';
 
@@ -167,6 +168,7 @@ export const AuthPage: React.FC = () => {
               )}
             </>
           )}
+          <PoweredBy className="mt-8 border-t border-divider pt-2" />
           {support && <p className="mt-6 text-caption text-muted">Need help? Write to <a className="text-primary-hover underline" href={`mailto:${support}`}>{support}</a>.</p>}
         </div>
       </div>

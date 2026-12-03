@@ -4,6 +4,7 @@ import { Sidebar } from './Sidebar';
 import { MobileNav } from './MobileNav';
 import { TopHeader } from './TopHeader';
 import { QuickCaptureModal } from './QuickCaptureModal';
+import { PoweredBy } from './PoweredBy';
 import { SearchDialog } from './SearchDialog';
 import { Loading } from '../ui';
 import { PlanningReminder } from '../PlanningReminder';
@@ -53,7 +54,7 @@ export const AppLayout: React.FC = () => {
       <Sidebar collapsed={collapsed} onToggleCollapse={toggleSidebar} />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopHeader onOpenQuickCapture={openCapture} onOpenSearch={openSearch} />
-        <main id="main" tabIndex={-1} className="outline-none mx-auto w-full max-w-[1240px] flex-1 px-4 pb-28 pt-5 sm:px-6 md:pb-12 lg:px-8">
+        <main id="main" tabIndex={-1} className="outline-none mx-auto w-full max-w-[1240px] flex-1 px-4 pb-10 pt-5 sm:px-6 lg:px-8">
           {/* Keyed by account so no state of one user is ever shown to the next */}
           <ToastProvider key={user?.id}>
             <PlanningReminder />
@@ -62,6 +63,9 @@ export const AppLayout: React.FC = () => {
             </Suspense>
           </ToastProvider>
         </main>
+        <div className="mx-auto w-full max-w-[1240px] px-4 pb-24 sm:px-6 md:pb-4 lg:px-8">
+          <PoweredBy className="border-t border-divider pt-2" />
+        </div>
       </div>
       <MobileNav onOpenQuickCapture={openCapture} onOpenSearch={openSearch} />
       {captureOpen && <QuickCaptureModal onClose={closeCapture} />}

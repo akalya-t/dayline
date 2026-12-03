@@ -15,6 +15,15 @@ export const brandConfig = {
   companyName: '{{COMPANY_NAME}}',
   supportEmail: '{{SUPPORT_EMAIL}}',
   logoUrl: '/logo.svg',
+  poweredBy: {
+    name: 'Krayon',
+    url: 'https://krayon-web.vercel.app/',
+    socials: {
+      LinkedIn: 'https://www.linkedin.com/company/krayon-web-design-agency',
+      Instagram: 'https://www.instagram.com/krayon.web',
+      X: 'https://x.com/Krayonweb',
+    },
+  },
   colors: {
     canvas: '#FBF8F3',
     surface: '#FFFFFF',
