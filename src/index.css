@@ -1,0 +1,259 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-screen bg-canvas font-body text-body text-ink antialiased;
+    font-weight: 450;
+    overflow-wrap: break-word;
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    @apply bg-primary-tint text-ink;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-bold text-ink;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  input,
+  select,
+  textarea {
+    accent-color: rgb(var(--primary));
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-muted opacity-100;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--primary));
+    outline-offset: 2px;
+  }
+
+  /* iOS zooms into fields smaller than 16px */
+  @media screen and (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--divider)) transparent;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-panel border border-divider bg-surface;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-control px-4 text-label font-semibold transition-colors duration-quick disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-primary text-surface hover:bg-primary-hover active:bg-primary-hover;
+  }
+  .btn-quiet {
+    @apply border border-divider bg-surface text-ink hover:border-primary hover:text-primary-hover;
+  }
+  .btn-text {
+    @apply px-3 text-primary-hover hover:bg-primary-tint;
+  }
+  .btn-icon {
+    @apply h-11 w-11 shrink-0 px-0 text-muted hover:bg-primary-tint hover:text-primary-hover;
+  }
+  .btn-danger {
+    @apply hover:bg-danger/10 hover:text-danger;
+  }
+
+  .field {
+    @apply block min-h-[44px] w-full rounded-control border border-muted/40 bg-surface px-3 py-2.5 text-body text-ink transition-colors duration-quick hover:border-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25;
+  }
+  /* A field that reads as plain text until it is touched: table cells, planner rows */
+  .field-bare {
+    @apply block min-h-[44px] w-full rounded-control border border-transparent bg-transparent px-2 py-2.5 text-body text-ink hover:border-divider focus:border-primary focus:bg-surface focus:outline-none;
+  }
+  textarea.field,
+  textarea.field-bare {
+    @apply resize-y;
+  }
+  /* Grow with the text where the browser can, starting at the height `rows` asks for */
+  @supports (field-sizing: content) {
+    textarea.field,
+    textarea.field-bare {
+      @apply resize-none;
+      field-sizing: content;
+    }
+    textarea[rows='2'] {
+      min-height: 70px;
+    }
+    textarea[rows='3'] {
+      min-height: 94px;
+    }
+    textarea[rows='4'] {
+      min-height: 118px;
+    }
+    textarea[rows='5'] {
+      min-height: 142px;
+    }
+  }
+  .label {
+    @apply mb-1.5 block text-label font-semibold text-ink;
+  }
+
+  /* Column names for phones and tablets, where the table has no heading row */
+  .small-label {
+    @apply block px-2 pt-1.5 text-micro text-muted xl:hidden print:hidden;
+  }
+
+  .segment {
+    @apply flex gap-1 rounded-control border border-divider bg-surface p-1;
+  }
+  .segment > button {
+    @apply min-h-[44px] min-w-[44px] flex-1 whitespace-nowrap rounded-mark px-3 text-label font-semibold text-muted transition-colors duration-quick hover:text-ink;
+  }
+  .segment > button[aria-pressed='true'] {
+    @apply bg-primary-tint text-primary-hover;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-caption font-semibold text-ink;
+  }
+
+  .table {
+    @apply w-full border-collapse text-left;
+  }
+  .table th {
+    @apply border-b border-divider px-3 py-3 text-caption font-semibold text-muted;
+  }
+  .table td {
+    @apply border-b border-divider px-1 py-1 align-top;
+  }
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .table tbody tr {
+    @apply transition-colors duration-quick focus-within:bg-primary-tint/50;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+/* Dates read "2 Dec 2026" on computers until the field is in use (see DateInput) */
+.date-text {
+  display: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  @supports selector(::-webkit-datetime-edit) {
+    @supports not (-webkit-touch-callout: none) {
+      .date-input:not(:focus-within) input::-webkit-datetime-edit {
+        color: transparent;
+      }
+      .date-input:not(:focus-within) .date-text {
+        display: block;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: rgb(var(--surface)) !important;
+    font-size: 10pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  aside,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .panel {
+    break-inside: auto;
+    border-radius: 8px;
+  }
+
+  .print-flow {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  select {
+    appearance: none;
+  }
+
+  ::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+
+  tr,
+  .print-keep {
+    break-inside: avoid;
+  }
+
+  .field,
+  .field-bare {
+    min-height: 0 !important;
+    padding: 4px 6px;
+    border-color: transparent !important;
+    resize: none !important;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: transparent !important;
+  }
+}
