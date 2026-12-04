@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { format, isValid, parseISO } from 'date-fns';
+import { isValid, parseISO } from 'date-fns';
+import { format } from '../i18n/date';
 import { Eye, EyeOff } from 'lucide-react';
+import { tr } from '../i18n/tr';
 
 interface DateInputProps {
   value: string | null;
@@ -21,7 +23,7 @@ export const DateInput: React.FC<DateInputProps> = ({ value, label, onDate, bare
     <span className={`date-input relative block ${className}`}>
       <input type="date" value={value ?? ''} aria-label={label} onChange={(e) => onDate(e.target.value || null)} className={bare ? 'field-bare' : 'field'} />
       <span aria-hidden="true" className={`date-text ${bare ? 'left-2' : 'left-3'} ${parsed ? '' : 'text-muted'}`}>
-        {parsed && isValid(parsed) ? format(parsed, 'd MMM yyyy') : 'No date'}
+        {parsed && isValid(parsed) ? format(parsed, 'd MMM yyyy') : tr('No date')}
       </span>
     </span>
   );
@@ -68,7 +70,7 @@ export const PasswordInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>
   return (
     <div className="relative">
       <input {...props} type={shown ? 'text' : 'password'} className="field pr-12" />
-      <button type="button" onClick={() => setShown(!shown)} aria-pressed={shown} aria-label="Show password" className="absolute right-0 top-0 flex h-full w-11 min-h-[44px] items-center justify-center rounded-control text-muted hover:text-primary-hover">
+      <button type="button" onClick={() => setShown(!shown)} aria-pressed={shown} aria-label={tr('Show password')} className="absolute right-0 top-0 flex h-full w-11 min-h-[44px] items-center justify-center rounded-control text-muted hover:text-primary-hover">
         {shown ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
       </button>
     </div>

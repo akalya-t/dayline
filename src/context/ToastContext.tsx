@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
+import { tr } from '../i18n/tr';
 
 interface ToastOptions {
   tone?: 'success' | 'danger';
@@ -36,10 +37,10 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setToast(null);
     try {
       await undo?.();
-      show('Restored.');
+      show(tr('Restored.'));
     } catch (err) {
       console.error('Undo failed:', err);
-      show('That could not be restored. Try again.', { tone: 'danger', undo });
+      show(tr('That could not be restored. Try again.'), { tone: 'danger', undo });
     }
   };
 
@@ -65,7 +66,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             <span className="min-w-0 py-2">{toast.text}</span>
             {toast.undo && (
               <button type="button" onClick={() => void runUndo()} className="btn px-3 text-accent underline underline-offset-4">
-                Undo
+                {tr('Undo')}
               </button>
             )}
             {toast.action && (
@@ -80,7 +81,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 {toast.action.label}
               </button>
             )}
-            <button type="button" onClick={() => setToast(null)} className="btn h-11 w-11 shrink-0 px-0" aria-label="Dismiss message">
+            <button type="button" onClick={() => setToast(null)} className="btn h-11 w-11 shrink-0 px-0" aria-label={tr('Dismiss message')}>
               <X className="h-4 w-4" />
             </button>
           </div>

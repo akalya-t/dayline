@@ -1,8 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { translations, type Dictionary, type Language } from '../i18n/translations';
-import { storageKey } from '../config/brand.config';
-
-const KEY = storageKey('language');
+import { currentLanguage, LANGUAGE_KEY, setCurrentLanguage } from '../i18n/tr';
 
 interface LanguageContextType {
   language: Language;
@@ -13,10 +11,15 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguage] = useState<Language>(() => (localStorage.getItem(KEY) === 'ta' ? 'ta' : 'en'));
+  const [language, setState] = useState<Language>(currentLanguage);
+
+  const setLanguage = (next: Language) => {
+    setCurrentLanguage(next);
+    setState(next);
+  };
 
   useEffect(() => {
-    localStorage.setItem(KEY, language);
+    localStorage.setItem(LANGUAGE_KEY, language);
     document.documentElement.lang = language;
   }, [language]);
 

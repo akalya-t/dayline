@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { slotLabel } from '../lib/formatters';
 import type { DailySchedule } from '../types/database';
+import { tr, trn } from '../i18n/tr';
 
 const START = 6;
 const END = 22;
@@ -31,8 +33,8 @@ export const DayLine: React.FC<{ schedule: DailySchedule[] }> = ({ schedule }) =
   const planned = schedule.map((s, i) => ({ ...s, hour: START + i })).filter((s) => s.activity.trim());
   const next = planned.find((s) => s.hour >= now.getHours());
   const summary = planned.length
-    ? `${planned.length} planned ${planned.length === 1 ? 'hour' : 'hours'} today.${next ? ` Next: ${next.activity} at ${next.time_slot}.` : ''}`
-    : 'No hours planned yet.';
+    ? trn(planned.length, '{0} planned hour today.', '{0} planned hours today.') + (next ? ` ${tr('Next: {0} at {1}.', next.activity, slotLabel(next.time_slot))}` : '')
+    : tr('No hours planned yet.');
 
   return (
     <figure className="print-keep">
@@ -43,14 +45,14 @@ export const DayLine: React.FC<{ schedule: DailySchedule[] }> = ({ schedule }) =
           const q = at(s.hour + 0.5);
           return (
             <circle key={s.time_slot} cx={x(q)} cy={y(q)} r="9" strokeWidth="4" className={q <= p ? 'fill-primary stroke-surface' : 'fill-surface stroke-primary'}>
-              <title>{`${s.time_slot}: ${s.activity}`}</title>
+              <title>{`${slotLabel(s.time_slot)}: ${s.activity}`}</title>
             </circle>
           );
         })}
         <circle cx={x(p)} cy={y(p)} r="12" strokeWidth="5" className="fill-accent stroke-surface" />
         {[6, 9, 12, 15, 18, 21].map((h) => (
           <text key={h} x={x(at(h))} y="134" textAnchor={h === 6 ? 'start' : 'middle'} className="fill-muted font-body" fontSize="15">
-            {h === 12 ? 'Noon' : h < 12 ? `${h} AM` : `${h - 12} PM`}
+            {slotLabel(h === 12 ? 'Noon' : h < 12 ? `${h} AM` : `${h - 12} PM`)}
           </text>
         ))}
       </svg>
@@ -66,7 +68,7 @@ export const DayLine: React.FC<{ schedule: DailySchedule[] }> = ({ schedule }) =
         <circle cx={x(p) * 0.36} cy={y(p) * 0.8} r="8" strokeWidth="3" className="fill-accent stroke-surface" />
         {[6, 12, 18].map((h) => (
           <text key={h} x={x(at(h)) * 0.36} y="108" textAnchor={h === 6 ? 'start' : 'middle'} className="fill-muted font-body" fontSize="13">
-            {h === 12 ? 'Noon' : h < 12 ? `${h} AM` : `${h - 12} PM`}
+            {slotLabel(h === 12 ? 'Noon' : h < 12 ? `${h} AM` : `${h - 12} PM`)}
           </text>
         ))}
       </svg>

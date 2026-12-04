@@ -12,6 +12,7 @@ import { ToastProvider } from '../../context/ToastContext';
 import { storageKey } from '../../config/brand.config';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { tr } from '../../i18n/tr';
 
 const SIDEBAR_KEY = storageKey('sidebar_collapsed');
 
@@ -49,7 +50,7 @@ export const AppLayout: React.FC = () => {
   return (
     <div className="flex min-h-screen print:block">
       <a href="#main" className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-50">
-        Skip to content
+        {tr('Skip to content')}
       </a>
       <Sidebar collapsed={collapsed} onToggleCollapse={toggleSidebar} />
       <div className="flex min-w-0 flex-1 flex-col">

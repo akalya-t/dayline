@@ -12,6 +12,7 @@ import { GOAL_STATUS } from '../lib/formatters';
 import { focusField, useShowItem } from '../lib/focus';
 import { LoadState, useLoad } from '../lib/useLoad';
 import type { Goal, GoalStatus, PromotionPlan } from '../types/database';
+import { tr } from '../i18n/tr';
 
 const STATUS_STYLE = [
   { icon: CircleDashed, box: 'bg-canvas', color: 'text-muted' },
@@ -52,7 +53,7 @@ export const GoalTrackerPage: React.FC = () => {
   const wanted = useSearchParams()[0].get('show');
   useShowItem(ready, wanted);
 
-  if (!ready) return <PageFrame title="Goal tracker"><LoadState failed={failed} reload={reload} label="Opening your goals" /></PageFrame>;
+  if (!ready) return <PageFrame title={tr('Goal tracker')}><LoadState failed={failed} reload={reload} label={tr('Opening your goals')} /></PageFrame>;
 
   const save = (goal: Goal) => {
     setGoals((all) => all.map((g) => (g.id === goal.id ? goal : g)));
@@ -71,7 +72,7 @@ export const GoalTrackerPage: React.FC = () => {
   };
 
   const del = (goal: Goal) => {
-    if (goal.goal.trim() && !window.confirm(`Delete “${goal.goal}”?`)) return;
+    if (goal.goal.trim() && !window.confirm(tr('Delete “{0}”?', goal.goal))) return;
     setGoals(goals.filter((g) => g.id !== goal.id));
     // Same key as the edit, so a pending edit cannot bring the goal back.
     triggerSave(`goal:${goal.id}`, () => deleteGoal(userId, goal.id), 0);
@@ -84,14 +85,14 @@ export const GoalTrackerPage: React.FC = () => {
   const statusButton = (g: Goal) => {
     const { icon: Icon, box, color } = STATUS_STYLE[g.status];
     return (
-      <button type="button" onClick={() => save({ ...g, status: ((g.status + 1) % 3) as GoalStatus })} title="Change status" className={`inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full px-3 text-caption font-semibold ${box}`}>
-        <Icon className={`h-5 w-5 ${color}`} /> {GOAL_STATUS[g.status]}
+      <button type="button" onClick={() => save({ ...g, status: ((g.status + 1) % 3) as GoalStatus })} title={tr('Change status')} className={`inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full px-3 text-caption font-semibold ${box}`}>
+        <Icon className={`h-5 w-5 ${color}`} /> {tr(GOAL_STATUS[g.status])}
       </button>
     );
   };
 
   const deleteButton = (g: Goal) => (
-    <button type="button" onClick={() => del(g)} className="btn btn-icon btn-danger no-print" aria-label={`Delete goal: ${g.goal || 'untitled'}`}>
+    <button type="button" onClick={() => del(g)} className="btn btn-icon btn-danger no-print" aria-label={tr('Delete goal: {0}', g.goal || tr('untitled'))}>
       <Trash2 className="h-4 w-4" />
     </button>
   );
@@ -105,7 +106,7 @@ export const GoalTrackerPage: React.FC = () => {
       navigate(`/promotion?id=${await planForGoal(userId, g)}`);
     } catch (err) {
       console.error(err);
-      flash('The plan was not created. Try again.', { tone: 'danger' });
+      flash(tr('The plan was not created. Try again.'), { tone: 'danger' });
     } finally {
       running.current = false;
       setBusy(false);
@@ -119,17 +120,17 @@ export const GoalTrackerPage: React.FC = () => {
       <div className="flex flex-wrap">
         {smartFor[g.id] && (
           <Link to={`/smart-goals?id=${smartFor[g.id]}`} className={linkStyle}>
-            <Sparkles className="h-4 w-4 shrink-0" /> SMART goal
+            <Sparkles className="h-4 w-4 shrink-0" />{' '}{tr('SMART goal')}
           </Link>
         )}
         {own.map((p) => (
           <Link key={p.id} to={`/promotion?id=${p.id}`} className={linkStyle}>
-            <Megaphone className="h-4 w-4 shrink-0" /> {p.title || 'Untitled plan'}
+            <Megaphone className="h-4 w-4 shrink-0" /> {p.title || tr('Untitled plan')}
           </Link>
         ))}
         {own.length === 0 && g.goal.trim() && (
           <button type="button" disabled={busy} onClick={() => void startPlan(g)} className={`${linkStyle} no-print !text-muted hover:!text-primary-hover`}>
-            <Megaphone className="h-4 w-4 shrink-0" /> Plan a promotion
+            <Megaphone className="h-4 w-4 shrink-0" />{' '}{tr('Plan a promotion')}
           </button>
         )}
       </div>
@@ -137,25 +138,25 @@ export const GoalTrackerPage: React.FC = () => {
   };
 
   return (
-    <PageFrame title="Goal tracker" subtitle={`${done} of ${goals.length} goals done`}>
+    <PageFrame title={tr('Goal tracker')} subtitle={tr('{0} of {1} goals done', done, goals.length)}>
       <div className="space-y-6">
         <div className="max-w-xl space-y-3">
-          <h2 className="text-display font-extrabold">{done} of {goals.length} goals done</h2>
-          <p className="text-label text-muted">Every goal you are working on, in one list.</p>
-          <ProgressBar value={percent} label="Goals done" />
+          <h2 className="text-display font-extrabold">{tr('{0} of {1} goals done', done, goals.length)}</h2>
+          <p className="text-label text-muted">{tr('Every goal you are working on, in one list.')}</p>
+          <ProgressBar value={percent} label={tr('Goals done')} />
         </div>
 
         <div className="no-print flex flex-wrap items-center justify-between gap-3">
           <div className="segment max-w-full overflow-x-auto">
             {(['all', 0, 1, 2] as const).map((f) => (
-              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'all' ? 'All' : GOAL_STATUS[f]}</button>
+              <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>{tr(f === 'all' ? 'All' : GOAL_STATUS[f])}</button>
             ))}
           </div>
-          <button type="button" onClick={add} className="btn btn-primary max-sm:w-full"><Plus className="h-4 w-4" /> Add goal</button>
+          <button type="button" onClick={add} className="btn btn-primary max-sm:w-full"><Plus className="h-4 w-4" />{' '}{tr('Add goal')}</button>
         </div>
 
         {shown.length === 0 && (
-          <Panel><Empty action={filter === 'all' && <button type="button" onClick={add} className="btn btn-quiet">Add your first goal</button>}>{filter === 'all' ? 'No goals yet. Write one you want to reach this quarter.' : 'No goals with this status.'}</Empty></Panel>
+          <Panel><Empty action={filter === 'all' && <button type="button" onClick={add} className="btn btn-quiet">{tr('Add your first goal')}</button>}>{filter === 'all' ? tr('No goals yet. Write one you want to reach this quarter.') : tr('No goals with this status.')}</Empty></Panel>
         )}
 
         {shown.length > 0 && (
@@ -163,9 +164,9 @@ export const GoalTrackerPage: React.FC = () => {
             <table className="table table-fixed">
               <thead>
                 <tr>
-                  {COLUMNS.map((c) => <th key={c.key} scope="col" className={c.width}>{c.label}</th>)}
-                  <th scope="col" className="w-[150px]">Status</th>
-                  <th className="no-print w-[60px]"><span className="sr-only">Delete</span></th>
+                  {COLUMNS.map((c) => <th key={c.key} scope="col" className={c.width}>{tr(c.label)}</th>)}
+                  <th scope="col" className="w-[150px]">{tr('Status')}</th>
+                  <th className="no-print w-[60px]"><span className="sr-only">{tr('Delete')}</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -173,7 +174,7 @@ export const GoalTrackerPage: React.FC = () => {
                   <tr key={g.id} data-item={g.id} className={g.id === wanted ? 'bg-primary-tint' : ''}>
                     {COLUMNS.map((c) => (
                       <td key={c.key}>
-                        <textarea rows={1} value={g[c.key]} data-field={c.key === 'goal' ? g.id : undefined} aria-label={c.label} placeholder={c.key === 'goal' ? 'Write a goal' : ''} onChange={(e) => save({ ...g, [c.key]: e.target.value })} className={`field-bare ${c.key === 'goal' ? 'font-semibold' : ''}`} />
+                        <textarea rows={1} value={g[c.key]} data-field={c.key === 'goal' ? g.id : undefined} aria-label={tr(c.label)} placeholder={c.key === 'goal' ? tr('Write a goal') : ''} onChange={(e) => save({ ...g, [c.key]: e.target.value })} className={`field-bare ${c.key === 'goal' ? 'font-semibold' : ''}`} />
                         {c.key === 'goal' && linked(g)}
                       </td>
                     ))}
@@ -197,7 +198,7 @@ export const GoalTrackerPage: React.FC = () => {
               <div className="space-y-3">
                 {COLUMNS.map((c) => (
                   <div key={c.key}>
-                    <label htmlFor={`${c.key}-${g.id}`} className="label">{c.label}</label>
+                    <label htmlFor={`${c.key}-${g.id}`} className="label">{tr(c.label)}</label>
                     <textarea id={`${c.key}-${g.id}`} data-field={c.key === 'goal' ? g.id : undefined} rows={1} value={g[c.key]} onChange={(e) => save({ ...g, [c.key]: e.target.value })} className="field" />
                     {c.key === 'goal' && <div className="-ml-2">{linked(g)}</div>}
                   </div>

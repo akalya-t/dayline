@@ -96,4 +96,6 @@ All names, colours and contact details are in [src/config/brand.config.ts](src/c
 
 ## Language
 
-Menus and app messages are available in English and Tamil (Settings > Language). Page content is in English.
+The whole app works in English and Tamil. Switch in **Settings > Language**, or on the sign-in page. Dates and hours follow the language. What people type stays as they typed it.
+
+To change a Tamil line, edit [src/i18n/tamil.ts](src/i18n/tamil.ts). Each line pairs the English text with its Tamil. Keep `{0}` and `{1}`: they are filled with names, numbers and dates. A missing line shows in English.

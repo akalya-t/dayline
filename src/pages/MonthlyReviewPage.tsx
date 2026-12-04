@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { addMonths, format, getDaysInMonth, parseISO, subMonths } from 'date-fns';
+import { addMonths, getDaysInMonth, parseISO, subMonths } from 'date-fns';
+import { format } from '../i18n/date';
 import { ChevronLeft, ChevronRight, Copy } from 'lucide-react';
 import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { PageFrame } from '../components/layout/PageFrame';
@@ -15,6 +16,7 @@ import { settleSaves } from '../lib/autosave';
 import { LoadState, useLoad } from '../lib/useLoad';
 import { useToday } from '../lib/useToday';
 import type { MonthlyReview } from '../types/database';
+import { tr } from '../i18n/tr';
 
 const BUCKETS = [
   { key: 'hours_goal_planning', note: 'goal_planning', label: 'Goal planning', short: 'Planning' },
@@ -67,7 +69,7 @@ export const MonthlyReviewPage: React.FC = () => {
   }, [ready]);
 
   if (!ready || !review) {
-    return <PageFrame title="Monthly review"><LoadState failed={failed} reload={reload} label="Opening the month" /></PageFrame>;
+    return <PageFrame title={tr('Monthly review')}><LoadState failed={failed} reload={reload} label={tr('Opening the month')} /></PageFrame>;
   }
 
   const update = (updates: Partial<MonthlyReview>) => {
@@ -83,16 +85,16 @@ export const MonthlyReviewPage: React.FC = () => {
   };
 
   const copyForward = async () => {
-    if (!review.next_month_goal.trim()) return flash('Write next month’s goal first.');
+    if (!review.next_month_goal.trim()) return flash(tr('Write next month’s goal first.'));
     const next = addMonths(month, 1);
     await settleSaves();
     const target = await getMonthlyReview(userId, next.getFullYear(), next.getMonth() + 1);
     const before = target.progress_last_month.trim();
     // Add to what is there. Copying must never replace someone's own words.
     const combined = before ? `${target.progress_last_month.trimEnd()}\n${review.next_month_goal}` : review.next_month_goal;
-    if (before.includes(review.next_month_goal.trim())) return flash('Already copied.');
+    if (before.includes(review.next_month_goal.trim())) return flash(tr('Already copied.'));
     await saveMonthlyReview(userId, { ...target, progress_last_month: combined });
-    flash(`Copied to ${format(next, 'MMMM yyyy')}, under “Progress from last month”.`);
+    flash(tr('Copied to {0}, under “Progress from last month”.', format(next, 'MMMM yyyy')));
   };
 
   const days = getDaysInMonth(month);
@@ -102,7 +104,7 @@ export const MonthlyReviewPage: React.FC = () => {
   const lastShown = Math.max(7, currentDay);
   const onPhone = (day: number) => allDays || (day <= lastShown && day > lastShown - 7);
   const slots = profile?.time_audit_labels ?? [];
-  const chart = BUCKETS.map((b) => ({ name: b.short, fullName: b.label, hours: Number(review[b.key]) || 0 }));
+  const chart = BUCKETS.map((b) => ({ name: tr(b.short), fullName: tr(b.label), hours: Number(review[b.key]) || 0 }));
   const total = chart.reduce((n, c) => n + c.hours, 0);
 
   const area = (key: 'results' | 'progress_this_month' | 'progress_last_month' | 'next_month_goal', label: string, placeholder: string, rows = 4) => (
@@ -110,30 +112,30 @@ export const MonthlyReviewPage: React.FC = () => {
   );
 
   return (
-    <PageFrame title="Monthly review" subtitle={format(month, 'MMMM yyyy')}>
+    <PageFrame title={tr('Monthly review')} subtitle={format(month, 'MMMM yyyy')}>
       <div className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-label text-muted">{ticks} of {days * 4} time slots ticked</p>
+            <p className="text-label text-muted">{tr('{0} of {1} time slots ticked', ticks, days * 4)}</p>
             <h2 className="text-display font-extrabold">{format(month, 'MMMM yyyy')}</h2>
-            {goalFromLast && <p className="mt-1 max-w-2xl whitespace-pre-line"><span className="text-muted">This month’s goal: </span>{goalFromLast}</p>}
+            {goalFromLast && <p className="mt-1 max-w-2xl whitespace-pre-line"><span className="text-muted">{tr('This month’s goal:')}{' '}</span>{goalFromLast}</p>}
           </div>
           <div className="no-print flex gap-2">
-            <button type="button" onClick={() => setMonth(subMonths(month, 1))} className="btn btn-quiet w-11 px-0" aria-label="Previous month"><ChevronLeft className="h-5 w-5" /></button>
-            <button type="button" onClick={() => setMonth(addMonths(month, 1))} className="btn btn-quiet w-11 px-0" aria-label="Next month"><ChevronRight className="h-5 w-5" /></button>
+            <button type="button" onClick={() => setMonth(subMonths(month, 1))} className="btn btn-quiet w-11 px-0" aria-label={tr('Previous month')}><ChevronLeft className="h-5 w-5" /></button>
+            <button type="button" onClick={() => setMonth(addMonths(month, 1))} className="btn btn-quiet w-11 px-0" aria-label={tr('Next month')}><ChevronRight className="h-5 w-5" /></button>
           </div>
         </div>
 
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.35fr]">
-          <Panel title="Time audit" hint="Tick each slot you used well.">
+          <Panel title={tr('Time audit')} hint={tr('Tick each slot you used well.')}>
             <div ref={auditRef} className="relative overflow-y-auto print-flow lg:max-h-[560px]">
               <table className="w-full table-fixed text-center">
                 <thead className="sticky top-0 z-10 bg-surface">
                   <tr>
-                    <th scope="col" className="w-14 pb-2 text-left text-caption font-semibold text-muted">Day</th>
+                    <th scope="col" className="w-14 pb-2 text-left text-caption font-semibold text-muted">{tr('Day')}</th>
                     {[0, 1, 2, 3].map((i) => (
-                      <th key={i} scope="col" title={slots[i]} className="px-1 pb-2 text-micro font-semibold leading-tight text-muted">
-                        {(slots[i] || `Slot ${i + 1}`).split(/[(:]/)[0].trim()}
+                      <th key={i} scope="col" title={slots[i] && tr(slots[i])} className="px-1 pb-2 text-micro font-semibold leading-tight text-muted">
+                        {tr(slots[i] || tr('Slot {0}', i + 1)).split(/[(:]/)[0].trim()}
                       </th>
                     ))}
                   </tr>
@@ -148,7 +150,7 @@ export const MonthlyReviewPage: React.FC = () => {
                           const on = Boolean(review.time_audit[day]?.[slot]);
                           return (
                             <td key={slot} className="p-0">
-                              <button type="button" role="checkbox" aria-checked={on} aria-label={`Day ${day}, ${slots[slot] || `slot ${slot + 1}`}`} onClick={() => toggle(day, slot)} className="group flex h-11 w-full items-center justify-center print:h-5">
+                              <button type="button" role="checkbox" aria-checked={on} aria-label={tr('Day {0}, {1}', day, slots[slot] ? tr(slots[slot]) : tr('Slot {0}', slot + 1))} onClick={() => toggle(day, slot)} className="group flex h-11 w-full items-center justify-center print:h-5">
                                 <span className={`h-5 w-full max-w-[44px] rounded-mark border transition-colors duration-quick print:h-3 ${on ? 'border-primary bg-primary' : 'border-muted/50 bg-surface group-hover:border-primary'}`} />
                               </button>
                             </td>
@@ -161,12 +163,12 @@ export const MonthlyReviewPage: React.FC = () => {
               </table>
             </div>
             <button type="button" onClick={() => setAllDays(!allDays)} className="btn btn-text no-print mt-2 w-full lg:hidden">
-              {allDays ? 'Show one week' : `Show all ${days} days`}
+              {allDays ? tr('Show one week') : tr('Show all {0} days', days)}
             </button>
           </Panel>
 
-          <Panel title="Where your hours went" hint={`${total} hours in total`}>
-            <div className="h-52" role="img" aria-label={chart.map((c) => `${c.fullName}: ${c.hours} hours`).join(', ')}>
+          <Panel title={tr('Where your hours went')} hint={tr('{0} hours in total', total)}>
+            <div className="h-52" role="img" aria-label={chart.map((c) => tr('{0}: {1} hours', c.fullName, c.hours)).join(', ')}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chart} margin={{ top: 20, right: 0, left: 0, bottom: 0 }} accessibilityLayer={false}>
                   <XAxis dataKey="name" tick={{ fontSize: 12, fill: token('muted') }} interval={0} tickLine={false} axisLine={{ stroke: token('divider') }} />
@@ -176,7 +178,7 @@ export const MonthlyReviewPage: React.FC = () => {
                     contentStyle={{ background: token('surface'), border: `1px solid ${token('divider')}`, borderRadius: 8, fontSize: 13 }}
                     itemStyle={{ color: token('ink') }}
                     labelFormatter={(_, p) => p?.[0]?.payload.fullName ?? ''}
-                    formatter={(v) => [`${v} hours`, '']}
+                    formatter={(v) => [tr('{0} hours', String(v)), '']}
                     separator=""
                   />
                   <Bar dataKey="hours" fill={token('primary')} radius={[4, 4, 0, 0]} maxBarSize={44} isAnimationActive={false}>
@@ -188,12 +190,12 @@ export const MonthlyReviewPage: React.FC = () => {
             <div className="mt-4 divide-y divide-divider">
               {BUCKETS.map((b) => (
                 <div key={b.key} className="grid grid-cols-[1fr_104px] items-center gap-x-3 gap-y-2 py-3 sm:grid-cols-[140px_104px_1fr]">
-                  <label htmlFor={b.key} className="text-label font-semibold">{b.label}</label>
+                  <label htmlFor={b.key} className="text-label font-semibold">{tr(b.label)}</label>
                   <div className="relative">
                     <input id={b.key} type="number" min="0" step="0.5" inputMode="decimal" value={review[b.key] || ''} placeholder="0" onChange={(e) => update({ [b.key]: positive(e.target.value) })} className="field pr-8 text-right" />
-                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-label text-muted">h</span>
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-label text-muted">{tr('h')}</span>
                   </div>
-                  <input value={review.notes[b.note] ?? ''} aria-label={`Notes on ${b.label}`} placeholder="Notes" onChange={(e) => update({ notes: { ...review.notes, [b.note]: e.target.value } })} className="field col-span-2 sm:col-span-1" />
+                  <input value={review.notes[b.note] ?? ''} aria-label={tr('Notes on {0}', tr(b.label))} placeholder={tr('Notes')} onChange={(e) => update({ notes: { ...review.notes, [b.note]: e.target.value } })} className="field col-span-2 sm:col-span-1" />
                 </div>
               ))}
             </div>
@@ -201,17 +203,17 @@ export const MonthlyReviewPage: React.FC = () => {
         </div>
 
         <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
-          <Panel title="Results of the month">{area('results', 'Results of the month', 'What you finished, won or fixed', 5)}</Panel>
-          <Panel title="Salary for the results" hint="What was this month’s work worth?">
-            <MoneyInput label="Salary for the results in rupees" value={Number(review.salary_for_results) || 0} onAmount={(n) => update({ salary_for_results: n })} className="field font-heading text-heading font-bold" />
+          <Panel title={tr('Results of the month')}>{area('results', tr('Results of the month'), tr('What you finished, won or fixed'), 5)}</Panel>
+          <Panel title={tr('Salary for the results')} hint={tr('What was this month’s work worth?')}>
+            <MoneyInput label={tr('Salary for the results in rupees')} value={Number(review.salary_for_results) || 0} onAmount={(n) => update({ salary_for_results: n })} className="field font-heading text-heading font-bold" />
           </Panel>
         </div>
 
         <div className="grid items-start gap-6 lg:grid-cols-3">
-          <Panel title="Progress from last month">{area('progress_last_month', 'Progress from last month', 'Carried over from last month')}</Panel>
-          <Panel title="Progress this month">{area('progress_this_month', 'Progress this month', 'How far you got')}</Panel>
-          <Panel title="Next month’s goal" actions={<button type="button" onClick={() => void copyForward().catch(() => flash('That did not save. Try again.', { tone: 'danger' }))} className="btn btn-text"><Copy className="h-4 w-4" /> Copy forward</button>}>
-            {area('next_month_goal', 'Next month’s goal', 'The main thing for next month')}
+          <Panel title={tr('Progress from last month')}>{area('progress_last_month', tr('Progress from last month'), tr('Carried over from last month'))}</Panel>
+          <Panel title={tr('Progress this month')}>{area('progress_this_month', tr('Progress this month'), tr('How far you got'))}</Panel>
+          <Panel title={tr('Next month’s goal')} actions={<button type="button" onClick={() => void copyForward().catch(() => flash(tr('That did not save. Try again.'), { tone: 'danger' }))} className="btn btn-text"><Copy className="h-4 w-4" />{' '}{tr('Copy forward')}</button>}>
+            {area('next_month_goal', tr('Next month’s goal'), tr('The main thing for next month'))}
           </Panel>
         </div>
       </div>

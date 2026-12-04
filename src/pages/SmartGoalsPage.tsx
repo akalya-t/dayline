@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { format } from 'date-fns';
+import { format } from '../i18n/date';
 import { Check, Megaphone, Plus, RotateCcw, Target, Trash2 } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { PageFrame } from '../components/layout/PageFrame';
@@ -21,6 +21,7 @@ import { restoreRow } from '../lib/store';
 import { focusField } from '../lib/focus';
 import { LoadState, useLoad } from '../lib/useLoad';
 import type { Goal, PromotionPlan, SmartGoal, SmartGoalMilestone, SmartGoalStep } from '../types/database';
+import { tr } from '../i18n/tr';
 
 const SMART = [
   { key: 'is_specific', letter: 'S', label: 'Specific' },
@@ -69,7 +70,7 @@ export const SmartGoalsPage: React.FC = () => {
     };
   });
 
-  if (!ready) return <PageFrame title="SMART goals"><LoadState failed={failed} reload={reload} label="Opening your SMART goals" /></PageFrame>;
+  if (!ready) return <PageFrame title={tr('SMART goals')}><LoadState failed={failed} reload={reload} label={tr('Opening your SMART goals')} /></PageFrame>;
 
   const goal = goals.find((g) => g.id === activeId) ?? goals[0];
   const goalSteps = goal ? steps[goal.id] ?? [] : [];
@@ -126,7 +127,7 @@ export const SmartGoalsPage: React.FC = () => {
   };
 
   const del = () => {
-    if (!window.confirm(`Delete “${goal.goal || 'this goal'}” with its steps and milestones?`)) return;
+    if (!window.confirm(tr('Delete “{0}” with its steps and milestones?', goal.goal || tr('this goal')))) return;
     const { id } = goal;
     setGoals(goals.filter((g) => g.id !== id));
     setActiveId(null);
@@ -146,7 +147,7 @@ export const SmartGoalsPage: React.FC = () => {
       await action();
     } catch (err) {
       console.error(err);
-      flash('That did not save. Try again.', { tone: 'danger' });
+      flash(tr('That did not save. Try again.'), { tone: 'danger' });
     } finally {
       running.current = false;
       setBusy(false);
@@ -159,8 +160,8 @@ export const SmartGoalsPage: React.FC = () => {
       const row = (await getGoals(userId)).find((g) => g.id === id);
       synced.current[goal.id] = { goal: goal.goal, done: goal.done };
       if (row) setTracked((all) => ({ ...all, [goal.id]: row }));
-      flash(existed ? 'This goal is already in your tracker.' : 'Added to your goal tracker.', {
-        action: { label: 'View', run: () => navigate(`/goals?show=${id}`) },
+      flash(existed ? tr('This goal is already in your tracker.') : tr('Added to your goal tracker.'), {
+        action: { label: tr('View'), run: () => navigate(`/goals?show=${id}`) },
       });
     });
 
@@ -171,7 +172,7 @@ export const SmartGoalsPage: React.FC = () => {
       const row = link && (await getGoals(userId)).find((g) => g.id === link.id);
       if (!row) {
         setTracked(({ [goal.id]: _gone, ...rest }) => rest);
-        flash('This goal is no longer in your tracker. Add it again first.', { tone: 'danger' });
+        flash(tr('This goal is no longer in your tracker. Add it again first.'), { tone: 'danger' });
         return;
       }
       navigate(`/promotion?id=${await planForGoal(userId, row)}`);
@@ -188,7 +189,7 @@ export const SmartGoalsPage: React.FC = () => {
   );
   const dropStep = (step: SmartGoalStep) => {
     setGoalSteps(goal.id, goalSteps.filter((s) => s.id !== step.id).map((s, i) => ({ ...s, sort_order: i })));
-    flash('Step deleted.', {
+    flash(tr('Step deleted.'), {
       undo: async () => {
         await settleSaves();
         await restoreRow('smart_goal_steps', userId, step, { smart_goal_id: step.smart_goal_id }, 'sort_order');
@@ -197,7 +198,7 @@ export const SmartGoalsPage: React.FC = () => {
   };
   const dropMile = (mile: SmartGoalMilestone) => {
     setGoalMiles(goal.id, goalMiles.filter((m) => m.id !== mile.id));
-    flash('Milestone deleted.', {
+    flash(tr('Milestone deleted.'), {
       undo: async () => {
         await settleSaves();
         await restoreRow('smart_goal_milestones', userId, mile, { smart_goal_id: mile.smart_goal_id });
@@ -206,125 +207,125 @@ export const SmartGoalsPage: React.FC = () => {
   };
 
   return (
-    <PageFrame title="SMART goals" subtitle={goal?.goal}>
+    <PageFrame title={tr('SMART goals')} subtitle={goal?.goal}>
       <div className="space-y-6">
-        <p className="max-w-2xl text-label text-muted">Think one big goal through: why it matters, by when, and in which steps.</p>
+        <p className="max-w-2xl text-label text-muted">{tr('Think one big goal through: why it matters, by when, and in which steps.')}</p>
         <div className="no-print flex flex-wrap items-center gap-2">
           {goals.length > 0 && (
-            <select value={goal?.id} aria-label="Choose a goal" onChange={(e) => setActiveId(e.target.value)} className="field min-w-0 flex-1 basis-60 sm:max-w-md">
-              {goals.map((g) => <option key={g.id} value={g.id}>{g.goal || 'Untitled goal'}{g.done ? ' (done)' : ''}</option>)}
+            <select value={goal?.id} aria-label={tr('Choose a goal')} onChange={(e) => setActiveId(e.target.value)} className="field min-w-0 flex-1 basis-60 sm:max-w-md">
+              {goals.map((g) => <option key={g.id} value={g.id}>{g.goal || tr('Untitled goal')}{g.done ? ` ${tr('(done)')}` : ''}</option>)}
             </select>
           )}
-          <button type="button" onClick={() => void create()} className="btn btn-primary max-sm:w-full"><Plus className="h-4 w-4" /> New SMART goal</button>
+          <button type="button" onClick={() => void create()} className="btn btn-primary max-sm:w-full"><Plus className="h-4 w-4" />{' '}{tr('New SMART goal')}</button>
         </div>
 
         {!goal ? (
-          <Panel><Empty action={<button type="button" onClick={() => void create()} className="btn btn-quiet">Write your first SMART goal</button>}>A SMART goal is specific, measurable, achievable, has a reason and a date.</Empty></Panel>
+          <Panel><Empty action={<button type="button" onClick={() => void create()} className="btn btn-quiet">{tr('Write your first SMART goal')}</button>}>{tr('A SMART goal is specific, measurable, achievable, has a reason and a date.')}</Empty></Panel>
         ) : (
           <>
             <Panel
-              title="The goal"
+              title={tr('The goal')}
               actions={
                 <>
                   {!link ? (
-                    <button type="button" disabled={!goal.goal.trim() || busy} onClick={() => void addToTracker()} className="btn btn-text"><Target className="h-4 w-4" /> Add to goal tracker</button>
+                    <button type="button" disabled={!goal.goal.trim() || busy} onClick={() => void addToTracker()} className="btn btn-text"><Target className="h-4 w-4" />{' '}{tr('Add to goal tracker')}</button>
                   ) : (
                     <>
-                      <Link to={`/goals?show=${link.id}`} className="btn btn-text"><Target className="h-4 w-4" /> View in tracker</Link>
+                      <Link to={`/goals?show=${link.id}`} className="btn btn-text"><Target className="h-4 w-4" />{' '}{tr('View in tracker')}</Link>
                       {plan ? (
-                        <Link to={`/promotion?id=${plan.id}`} className="btn btn-text"><Megaphone className="h-4 w-4" /> View promotion plan</Link>
+                        <Link to={`/promotion?id=${plan.id}`} className="btn btn-text"><Megaphone className="h-4 w-4" />{' '}{tr('View promotion plan')}</Link>
                       ) : (
-                        <button type="button" disabled={busy} onClick={() => void startPlan()} className="btn btn-text"><Megaphone className="h-4 w-4" /> Plan a promotion</button>
+                        <button type="button" disabled={busy} onClick={() => void startPlan()} className="btn btn-text"><Megaphone className="h-4 w-4" />{' '}{tr('Plan a promotion')}</button>
                       )}
                     </>
                   )}
-                  {deleteButton('Delete this SMART goal', del)}
+                  {deleteButton(tr('Delete this SMART goal'), del)}
                 </>
               }
             >
               <div className="space-y-4">
-                <textarea rows={1} value={goal.goal} aria-label="Goal" placeholder="Open a second shop by March" onChange={(e) => update({ goal: e.target.value })} className="field font-heading text-heading font-bold" />
+                <textarea rows={1} value={goal.goal} aria-label={tr('Goal')} placeholder={tr('Open a second shop by March')} onChange={(e) => update({ goal: e.target.value })} className="field font-heading text-heading font-bold" />
                 <div className="grid gap-4 md:grid-cols-2">
                   <div>
-                    <label htmlFor="purpose" className="label">Purpose</label>
-                    <textarea id="purpose" rows={3} value={goal.purpose} placeholder="Why does it matter?" onChange={(e) => update({ purpose: e.target.value })} className="field" />
+                    <label htmlFor="purpose" className="label">{tr('Purpose')}</label>
+                    <textarea id="purpose" rows={3} value={goal.purpose} placeholder={tr('Why does it matter?')} onChange={(e) => update({ purpose: e.target.value })} className="field" />
                   </div>
                   <div>
-                    <label htmlFor="challenges" className="label">Challenges</label>
-                    <textarea id="challenges" rows={3} value={goal.challenges} placeholder="What could get in the way?" onChange={(e) => update({ challenges: e.target.value })} className="field" />
+                    <label htmlFor="challenges" className="label">{tr('Challenges')}</label>
+                    <textarea id="challenges" rows={3} value={goal.challenges} placeholder={tr('What could get in the way?')} onChange={(e) => update({ challenges: e.target.value })} className="field" />
                   </div>
                 </div>
               </div>
             </Panel>
 
             <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
-              <Panel title={`SMART score: ${score} of 5`}>
+              <Panel title={tr('SMART score: {0} of 5', score)}>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                   {SMART.map((s) => {
                     const on = goal[s.key];
                     return (
                       <button key={s.key} type="button" role="checkbox" aria-checked={on} onClick={() => update({ [s.key]: !on })} className={`min-h-[84px] rounded-control border p-3 text-left transition-colors duration-quick ${on ? 'border-primary bg-primary text-surface' : 'border-divider bg-surface hover:border-primary'}`}>
                         <span className="block font-heading text-heading font-extrabold">{s.letter}</span>
-                        <span className="text-caption font-semibold">{s.label}</span>
+                        <span className="text-caption font-semibold">{tr(s.label)}</span>
                       </button>
                     );
                   })}
                 </div>
               </Panel>
-              <Panel title="Finish by">
-                {dateField(goal.completion_date, 'Finish by', (v) => update({ completion_date: v }), false)}
+              <Panel title={tr('Finish by')}>
+                {dateField(goal.completion_date, tr('Finish by'), (v) => update({ completion_date: v }), false)}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   {goal.done ? (
-                    <StatusChip tone="success">Done</StatusChip>
+                    <StatusChip tone="success">{tr('Done')}</StatusChip>
                   ) : (
                     days !== null && <StatusChip tone={days < 0 ? 'danger' : days <= 7 ? 'warning' : 'info'}>{describeDays(days)}</StatusChip>
                   )}
                   <button type="button" onClick={() => update({ done: !goal.done })} className={`btn no-print ${goal.done ? 'btn-text' : 'btn-quiet'}`}>
-                    {goal.done ? <><RotateCcw className="h-4 w-4" /> Reopen</> : <><Check className="h-4 w-4" /> Mark as done</>}
+                    {goal.done ? <><RotateCcw className="h-4 w-4" />{' '}{tr('Reopen')}</> : <><Check className="h-4 w-4" />{' '}{tr('Mark as done')}</>}
                   </button>
                 </div>
               </Panel>
             </div>
 
-            <Panel title="Key steps" actions={<button type="button" onClick={() => { const step = newStep(goal.id, goalSteps.length); setGoalSteps(goal.id, [...goalSteps, step]); focusField(step.id); }} className="btn btn-text"><Plus className="h-4 w-4" /> Add step</button>}>
-              {goalSteps.length === 0 && <Empty>Break the goal into small steps.</Empty>}
+            <Panel title={tr('Key steps')} actions={<button type="button" onClick={() => { const step = newStep(goal.id, goalSteps.length); setGoalSteps(goal.id, [...goalSteps, step]); focusField(step.id); }} className="btn btn-text"><Plus className="h-4 w-4" />{' '}{tr('Add step')}</button>}>
+              {goalSteps.length === 0 && <Empty>{tr('Break the goal into small steps.')}</Empty>}
               <ol className="-mx-1">
                 {goalSteps.map((s, i) => (
                   <li key={s.id} className="grid grid-cols-[44px_minmax(0,1fr)_44px] items-center border-b border-divider py-1 last:border-0 print-keep lg:grid-cols-[44px_minmax(0,1fr)_160px_160px_44px]">
-                    <Check44 checked={s.done} label={`Step ${i + 1} done`} onChange={() => patchStep(s.id, { done: !s.done })} />
-                    <GrowText value={s.description} data-field={s.id} aria-label={`Step ${i + 1}`} placeholder={`Step ${i + 1}`} onText={(description) => patchStep(s.id, { description })} className={s.done ? 'text-muted line-through' : ''} />
+                    <Check44 checked={s.done} label={tr('Step {0} done', i + 1)} onChange={() => patchStep(s.id, { done: !s.done })} />
+                    <GrowText value={s.description} data-field={s.id} aria-label={tr('Step {0}', i + 1)} placeholder={tr('Step {0}', i + 1)} onText={(description) => patchStep(s.id, { description })} className={s.done ? 'text-muted line-through' : ''} />
                     <div className="order-last col-span-3 grid grid-cols-2 gap-2 pl-11 lg:order-none lg:col-span-2 lg:gap-0 lg:pl-0">
-                      <label className="text-micro text-muted"><span className="pl-2 lg:sr-only">Start</span>{dateField(s.start_date, `Step ${i + 1} start`, (v) => patchStep(s.id, { start_date: v }))}</label>
-                      <label className="text-micro text-muted"><span className="pl-2 lg:sr-only">Finish</span>{dateField(s.finish_date, `Step ${i + 1} finish`, (v) => patchStep(s.id, { finish_date: v }))}</label>
+                      <label className="text-micro text-muted"><span className="pl-2 lg:sr-only">{tr('Start')}</span>{dateField(s.start_date, tr('Step {0} start', i + 1), (v) => patchStep(s.id, { start_date: v }))}</label>
+                      <label className="text-micro text-muted"><span className="pl-2 lg:sr-only">{tr('Finish')}</span>{dateField(s.finish_date, tr('Step {0} finish', i + 1), (v) => patchStep(s.id, { finish_date: v }))}</label>
                     </div>
-                    {deleteButton(`Delete step ${i + 1}`, () => dropStep({ ...s, sort_order: i }))}
+                    {deleteButton(tr('Delete step {0}', i + 1), () => dropStep({ ...s, sort_order: i }))}
                   </li>
                 ))}
               </ol>
             </Panel>
 
             <Panel
-              title="Milestones"
-              hint="Log a number each time you measure progress."
-              actions={<button type="button" onClick={() => setGoalMiles(goal.id, [...goalMiles, { id: crypto.randomUUID(), smart_goal_id: goal.id, user_id: userId, date: today(), measure: 0, note: '' }])} className="btn btn-text"><Plus className="h-4 w-4" /> Log progress</button>}
+              title={tr('Milestones')}
+              hint={tr('Log a number each time you measure progress.')}
+              actions={<button type="button" onClick={() => setGoalMiles(goal.id, [...goalMiles, { id: crypto.randomUUID(), smart_goal_id: goal.id, user_id: userId, date: today(), measure: 0, note: '' }])} className="btn btn-text"><Plus className="h-4 w-4" />{' '}{tr('Log progress')}</button>}
             >
               <div className="grid items-start gap-6 lg:grid-cols-2">
                 <ul>
-                  {goalMiles.length === 0 && <li className="text-muted">No progress logged yet.</li>}
+                  {goalMiles.length === 0 && <li className="text-muted">{tr('No progress logged yet.')}</li>}
                   {goalMiles.map((m, i) => (
                     <li key={m.id} className="grid grid-cols-[minmax(0,1fr)_90px_44px] items-center gap-x-1 border-b border-divider py-1 last:border-0 xl:grid-cols-[150px_90px_minmax(0,1fr)_44px]">
-                      {dateField(m.date, `Milestone ${i + 1} date`, (v) => patchMile(m.id, { date: v }))}
-                      <input type="number" inputMode="decimal" value={m.measure || ''} placeholder="0" aria-label={`Milestone ${i + 1} value`} onChange={(e) => patchMile(m.id, { measure: parseFloat(e.target.value) || 0 })} className="field-bare text-right font-semibold" />
-                      <input value={m.note ?? ''} placeholder="Note" aria-label={`Milestone ${i + 1} note`} onChange={(e) => patchMile(m.id, { note: e.target.value })} className="field-bare order-last col-span-3 xl:order-none xl:col-span-1" />
-                      {deleteButton(`Delete milestone ${i + 1}`, () => dropMile(m))}
+                      {dateField(m.date, tr('Milestone {0} date', i + 1), (v) => patchMile(m.id, { date: v }))}
+                      <input type="number" inputMode="decimal" value={m.measure || ''} placeholder="0" aria-label={tr('Milestone {0} value', i + 1)} onChange={(e) => patchMile(m.id, { measure: parseFloat(e.target.value) || 0 })} className="field-bare text-right font-semibold" />
+                      <input value={m.note ?? ''} placeholder={tr('Note')} aria-label={tr('Milestone {0} note', i + 1)} onChange={(e) => patchMile(m.id, { note: e.target.value })} className="field-bare order-last col-span-3 xl:order-none xl:col-span-1" />
+                      {deleteButton(tr('Delete milestone {0}', i + 1), () => dropMile(m))}
                     </li>
                   ))}
                 </ul>
                 <div className="h-56">
                   {chart.length < 2 ? (
-                    <p className="flex h-full items-center justify-center rounded-control bg-canvas p-4 text-center text-label text-muted">Log two dates or more to see your progress line.</p>
+                    <p className="flex h-full items-center justify-center rounded-control bg-canvas p-4 text-center text-label text-muted">{tr('Log two dates or more to see your progress line.')}</p>
                   ) : (
-                    <div className="h-full" role="img" aria-label={`Progress: ${chart.map((c) => `${c.date} ${c.value}`).join(', ')}`}>
+                    <div className="h-full" role="img" aria-label={tr('Progress: {0}', chart.map((c) => `${c.date} ${c.value}`).join(', '))}>
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={chart} margin={{ top: 12, right: 12, left: -16, bottom: 0 }} accessibilityLayer={false}>
                           <CartesianGrid stroke={token('divider')} vertical={false} />

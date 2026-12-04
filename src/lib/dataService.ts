@@ -1,4 +1,5 @@
-import { format, parseISO, subDays } from 'date-fns';
+import { parseISO, subDays } from 'date-fns';
+import { format } from '../i18n/date';
 import type {
   AdminUser, DailyPage, DailySchedule, DailyTodo, Goal, ManagementItem, ManagementType, MonthlyReview, Profile,
   PromotionPlan, PromotionPlanItem, SmartGoal, SmartGoalMilestone, SmartGoalStep,
@@ -7,6 +8,7 @@ import { brandConfig } from '../config/brand.config';
 import { supabase } from './supabase';
 import { DEMO_ADMIN_ID, DEMO_USERS, isDemoId } from './demoUsers';
 import { list, remove, replaceRows, stableId, TABLE_ORDER, updateProfileRow, upsert } from './store';
+import { tr } from '../i18n/tr';
 
 export const DEFAULT_TIME_SLOTS = [
   '6 AM', '7 AM', '8 AM', '9 AM', '10 AM', '11 AM', 'Noon', '1 PM',
@@ -216,7 +218,7 @@ export async function trackSmartGoal(
   if (same) return { id: same.id, existed: true };
   await saveGoal(userId, {
     id, user_id: userId, goal: goal.goal,
-    result_indicator: goal.completion_date ? `Due ${format(parseISO(goal.completion_date), 'd MMM yyyy')}` : '',
+    result_indicator: goal.completion_date ? tr('Due {0}', format(parseISO(goal.completion_date), 'd MMM yyyy')) : '',
     action_plan: goal.purpose, todo: firstStep, status: goal.done ? 2 : 1,
     sort_order: Math.max(-1, ...tracker.map((g) => g.sort_order)) + 1,
   });

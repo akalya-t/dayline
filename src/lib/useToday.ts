@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { format } from 'date-fns';
+import { format } from '../i18n/date';
 
 export const todayKey = () => format(new Date(), 'yyyy-MM-dd');
 

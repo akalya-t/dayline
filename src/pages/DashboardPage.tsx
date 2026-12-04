@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { format, parseISO } from 'date-fns';
+import { parseISO } from 'date-fns';
+import { format } from '../i18n/date';
 import { PageFrame } from '../components/layout/PageFrame';
 import { DayLine } from '../components/DayLine';
 import { StartGuide } from '../components/StartGuide';
@@ -18,6 +19,7 @@ import { LoadState, useLoad } from '../lib/useLoad';
 import { focusField } from '../lib/focus';
 import { useToday } from '../lib/useToday';
 import type { DailyPage, DailySchedule, DailyTodo, MonthlyReview } from '../types/database';
+import { tr } from '../i18n/tr';
 
 type AddKind = 'todo' | 'priority' | 'tick';
 interface Deadline { id: string; text: string; days: number; path: string }
@@ -54,7 +56,7 @@ export const DashboardPage: React.FC = () => {
     const promoDue = Object.values(promo.items).flat()
       .filter((i) => i.plan_of_action.trim() && !i.done)
       .map((i) => ({ id: i.id, text: i.plan_of_action, days: daysUntil(i.deadline), path: `/promotion?id=${i.plan_id}&task=${i.id}` }));
-    const smartDue = smart.smartGoals.filter((g) => !g.done).map((g) => ({ id: g.id, text: g.goal || 'Untitled goal', days: daysUntil(g.completion_date), path: `/smart-goals?id=${g.id}` }));
+    const smartDue = smart.smartGoals.filter((g) => !g.done).map((g) => ({ id: g.id, text: g.goal || tr('Untitled goal'), days: daysUntil(g.completion_date), path: `/smart-goals?id=${g.id}` }));
     return () => {
       setGuide(first);
       if (!first) localStorage.setItem(guideKey, 'done'); // no need to ask again on this device
@@ -82,7 +84,7 @@ export const DashboardPage: React.FC = () => {
   }, [reload]);
 
   if (!ready || !page || !review || !summary) {
-    return <PageFrame title="Today"><LoadState failed={failed} reload={reload} label="Opening today" /></PageFrame>;
+    return <PageFrame title={tr('Today')}><LoadState failed={failed} reload={reload} label={tr('Opening today')} /></PageFrame>;
   }
 
   const active = todos.filter((t) => t.text.trim());
@@ -91,7 +93,7 @@ export const DashboardPage: React.FC = () => {
   const priorities = page.priorities.filter((p) => p.trim());
   const firstName = (profile?.name || user!.name).split(' ')[0];
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const greeting = hour < 12 ? tr('Good morning') : hour < 17 ? tr('Good afternoon') : tr('Good evening');
 
   const saveTodos = (next: DailyTodo[]) => {
     setTodos(next);
@@ -112,32 +114,32 @@ export const DashboardPage: React.FC = () => {
     if (!value) return;
     if (kind === 'todo') {
       saveTodos([...active, { ...blankTodo(userId, page.id, active.length), text: value }]);
-      flash('To-do added.');
+      flash(tr('To-do added.'));
     } else {
       const free = page.priorities.findIndex((p) => !p.trim());
-      if (free < 0) return flash('All five priorities are filled. Clear one in the planner first.');
+      if (free < 0) return flash(tr('All five priorities are filled. Clear one in the planner first.'));
       const next = { ...page, priorities: page.priorities.map((p, i) => (i === free ? value : p)) };
       setPage(next);
       triggerSave(`page:${date}`, () => saveDailyPage(userId, next));
-      flash('Priority added.');
+      flash(tr('Priority added.'));
     }
     setText('');
   };
 
   const stats = [
-    { label: 'Goals done', value: summary.goalsTotal ? `${summary.goalsDone} of ${summary.goalsTotal}` : 'None yet', path: '/goals' },
-    { label: 'Time slots ticked this month', value: countTicks(review), path: '/monthly' },
-    { label: 'Open challenges', value: summary.openChallenges, path: '/management' },
-    { label: 'Late promotion tasks', value: summary.latePlans, path: '/promotion', danger: summary.latePlans > 0 },
+    { label: tr('Goals done'), value: summary.goalsTotal ? tr('{0} of {1}', summary.goalsDone, summary.goalsTotal) : tr('None yet'), path: '/goals' },
+    { label: tr('Time slots ticked this month'), value: countTicks(review), path: '/monthly' },
+    { label: tr('Open challenges'), value: summary.openChallenges, path: '/management' },
+    { label: tr('Late promotion tasks'), value: summary.latePlans, path: '/promotion', danger: summary.latePlans > 0 },
   ];
 
   return (
-    <PageFrame title="Today" subtitle={format(now, 'EEEE, d MMMM yyyy')}>
+    <PageFrame title={tr('Today')} subtitle={format(now, 'EEEE, d MMMM yyyy')}>
       <div className="space-y-6">
         <section>
           <p className="text-label text-muted">{format(now, 'EEEE, d MMMM')}</p>
           <h2 className="mt-1 max-w-3xl text-display font-extrabold">
-            {page.goal_for_day || `${greeting}${firstName ? `, ${firstName}` : ''}. What would make today a good day?`}
+            {page.goal_for_day || `${greeting}${firstName ? `, ${firstName}` : ''}. ${tr('What would make today a good day?')}`}
           </h2>
           <div className="mt-5"><DayLine schedule={plannedHours(schedule, todos)} /></div>
         </section>
@@ -165,55 +167,55 @@ export const DashboardPage: React.FC = () => {
 
         <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
           <Panel
-            title={active.length ? `${done} of ${active.length} to-dos done` : 'To-dos'}
-            actions={<Link to="/daily" className="btn btn-text">Open planner</Link>}
+            title={active.length ? tr('{0} of {1} to-dos done', done, active.length) : tr('To-dos')}
+            actions={<Link to="/daily" className="btn btn-text">{tr('Open planner')}</Link>}
           >
-            {active.length > 0 && <ProgressBar value={percent} label="To-dos done today" />}
+            {active.length > 0 && <ProgressBar value={percent} label={tr('To-dos done today')} />}
             {active.length ? (
               <ul className="mt-3">
                 {active.slice(0, 7).map((todo) => (
                   <li key={todo.id} className="flex items-start">
-                    <Check44 className="-ml-3" checked={todo.done} label={`Done: ${todo.text}`} onChange={() => saveTodos(todos.map((t) => (t.id === todo.id ? { ...t, done: !t.done } : t)))} />
+                    <Check44 className="-ml-3" checked={todo.done} label={tr('Done: {0}', todo.text)} onChange={() => saveTodos(todos.map((t) => (t.id === todo.id ? { ...t, done: !t.done } : t)))} />
                     <span className={`min-w-0 py-2.5 ${todo.done ? 'text-muted line-through' : ''}`}>{todo.text}</span>
                   </li>
                 ))}
-                {active.length > 7 && <li className="pt-1 text-label text-muted">{active.length - 7} more in the planner</li>}
+                {active.length > 7 && <li className="pt-1 text-label text-muted">{tr('{0} more in the planner', active.length - 7)}</li>}
               </ul>
             ) : (
-              <Empty>Nothing on today’s list yet. Add your first to-do.</Empty>
+              <Empty>{tr('Nothing on today’s list yet. Add your first to-do.')}</Empty>
             )}
           </Panel>
 
           <div className="space-y-6">
-            <Panel title="Add to today" className="no-print">
+            <Panel title={tr('Add to today')} className="no-print">
               <form onSubmit={add} className="space-y-3">
                 <div className="segment">
-                  {([['todo', 'To-do'], ['priority', 'Priority'], ['tick', 'Time slot']] as const).map(([id, label]) => (
+                  {([['todo', tr('To-do')], ['priority', tr('Priority')], ['tick', tr('Time slot')]] as const).map(([id, label]) => (
                     <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>{label}</button>
                   ))}
                 </div>
                 {kind === 'tick' ? (
                   <div>
-                    <p className="mb-1 text-label text-muted">Which parts of today did you use well?</p>
+                    <p className="mb-1 text-label text-muted">{tr('Which parts of today did you use well?')}</p>
                     {[0, 1, 2, 3].map((i) => (
                       <div key={i} className="flex items-center">
-                        <Check44 className="-ml-3" checked={Boolean(ticks[i])} label={profile?.time_audit_labels?.[i] || `Slot ${i + 1}`} onChange={() => toggleSlot(i)} />
-                        <span>{profile?.time_audit_labels?.[i] || `Slot ${i + 1}`}</span>
+                        <Check44 className="-ml-3" checked={Boolean(ticks[i])} label={tr(profile?.time_audit_labels?.[i] || tr('Slot {0}', i + 1))} onChange={() => toggleSlot(i)} />
+                        <span>{tr(profile?.time_audit_labels?.[i] || tr('Slot {0}', i + 1))}</span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <input data-field="quick-add" value={text} onChange={(e) => setText(e.target.value)} className="field" aria-label={kind === 'todo' ? 'New to-do' : 'New priority'} placeholder={kind === 'todo' ? 'Call the supplier' : 'Send the quote'} />
+                  <input data-field="quick-add" value={text} onChange={(e) => setText(e.target.value)} className="field" aria-label={kind === 'todo' ? tr('New to-do') : tr('New priority')} placeholder={kind === 'todo' ? tr('Call the supplier') : tr('Send the quote')} />
                 )}
                 {kind !== 'tick' && (
                   <button type="submit" disabled={!text.trim()} className="btn btn-primary w-full">
-                    {kind === 'todo' ? 'Add to-do' : 'Add priority'}
+                    {kind === 'todo' ? tr('Add to-do') : tr('Add priority')}
                   </button>
                 )}
               </form>
             </Panel>
 
-            <Panel title="Top priorities">
+            <Panel title={tr('Top priorities')}>
               {priorities.length ? (
                 <ol className="space-y-3">
                   {priorities.slice(0, 3).map((p, i) => (
@@ -224,7 +226,7 @@ export const DashboardPage: React.FC = () => {
                   ))}
                 </ol>
               ) : (
-                <Empty>Choose up to five things that matter most today.</Empty>
+                <Empty>{tr('Choose up to five things that matter most today.')}</Empty>
               )}
             </Panel>
           </div>
@@ -240,7 +242,7 @@ export const DashboardPage: React.FC = () => {
           ))}
         </div>
 
-        <Panel title="Due this week" hint="SMART goals and promotion tasks due within seven days, or late.">
+        <Panel title={tr('Due this week')} hint={tr('SMART goals and promotion tasks due within seven days, or late.')}>
           {summary.deadlines.length ? (
             <ul className="divide-y divide-divider">
               {summary.deadlines.slice(0, 8).map((d) => (
@@ -253,7 +255,7 @@ export const DashboardPage: React.FC = () => {
               ))}
             </ul>
           ) : (
-            <Empty>Nothing due this week.</Empty>
+            <Empty>{tr('Nothing due this week.')}</Empty>
           )}
         </Panel>
         </>}

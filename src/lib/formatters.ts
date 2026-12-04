@@ -1,4 +1,5 @@
 import { differenceInCalendarDays, isValid, parseISO } from 'date-fns';
+import { tr, trn } from '../i18n/tr';
 
 export function formatINR(amount: number | null | undefined): string {
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount || 0);
@@ -7,7 +8,7 @@ export function formatINR(amount: number | null | undefined): string {
 export function formatMinutes(total: number): string {
   const h = Math.floor(total / 60);
   const m = total % 60;
-  return [h ? `${h}h` : '', m || !h ? `${m}m` : ''].filter(Boolean).join(' ');
+  return [h ? tr('{0}h', h) : '', m || !h ? tr('{0}m', m) : ''].filter(Boolean).join(' ');
 }
 
 /** Whole calendar days until a date. Negative once it has passed, null without a valid date. */
@@ -18,11 +19,15 @@ export function daysUntil(date: string | null | undefined): number | null {
 }
 
 export function describeDays(days: number): string {
-  if (days === 0) return 'Due today';
+  if (days === 0) return tr('Due today');
   const n = Math.abs(days);
-  return days < 0 ? `${n} day${n === 1 ? '' : 's'} late` : `${n} day${n === 1 ? '' : 's'} left`;
+  return days < 0 ? trn(n, '{0} day late', '{0} days late') : trn(n, '{0} day left', '{0} days left');
 }
 
+/** An hour as people read it. The stored value ('6 AM') never changes. */
+export const slotLabel = (slot: string) => tr(slot);
+
+/** Names kept in English here. Wrap them in tr() when showing them. */
 export const CATEGORIES: Record<string, string> = {
   strategy: 'Strategy',
   sales: 'Sales',

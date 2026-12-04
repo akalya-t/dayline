@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Loading, Notice } from '../components/ui';
 import { settleSaves } from './autosave';
+import { tr } from '../i18n/tr';
 
 /**
  * Loads page data whenever `key` changes, after any unsaved edits have landed.
@@ -50,8 +51,8 @@ export function useLoad(key: string, load: () => Promise<() => void>) {
 
 export const LoadState: React.FC<{ failed: boolean; reload: () => void; label: string }> = ({ failed, reload, label }) =>
   failed ? (
-    <Notice tone="danger" actions={<button type="button" className="btn btn-quiet" onClick={reload}>Try again</button>}>
-      This page could not load. Check your connection.
+    <Notice tone="danger" actions={<button type="button" className="btn btn-quiet" onClick={reload}>{tr('Try again')}</button>}>
+      {tr('This page could not load. Check your connection.')}
     </Notice>
   ) : (
     <Loading label={label} />

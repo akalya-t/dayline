@@ -7,6 +7,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { isDemoMode } from '../../lib/supabase';
 import { DEMO_USERS } from '../../lib/demoUsers';
 import { ADMIN_NAV, DAY_NAV, SETTINGS_NAV, WORK_NAV, type NavItem } from './navigation';
+import { tr } from '../../i18n/tr';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -32,7 +33,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
       }
     >
       <Icon className="h-5 w-5 shrink-0" strokeWidth={1.75} />
-      {!collapsed && <span className="truncate">{t.nav[key]}</span>}
+      {!collapsed && <span className="py-1 leading-tight">{t.nav[key]}</span>}
     </NavLink>
   );
 
@@ -59,7 +60,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
         )}
       </div>
 
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4" aria-label="Main">
+      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4" aria-label={tr('Main')}>
         {group(t.nav.planGroup, DAY_NAV)}
         {group(t.nav.growGroup, WORK_NAV)}
         <div className="space-y-0.5">
@@ -69,7 +70,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
 
         {isDemoMode && !collapsed && (
           <div className="rounded-control border border-divider bg-surface p-3">
-            <p className="mb-2 text-caption text-muted">Demo accounts</p>
+            <p className="mb-2 text-caption text-muted">{tr('Demo accounts')}</p>
             {([1, 2, 3] as const).map((i) => (
               <button key={i} type="button" onClick={() => switchDemoUser(i)} aria-pressed={user?.id === DEMO_USERS[i].id} className="btn btn-text w-full justify-start">
                 {DEMO_USERS[i].label}
@@ -86,7 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggleCollapse })
             <p className="truncate text-caption text-muted">{profile?.business_name || user?.email}</p>
           </div>
         )}
-        <button type="button" onClick={onToggleCollapse} className="btn btn-icon" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+        <button type="button" onClick={onToggleCollapse} className="btn btn-icon" aria-label={collapsed ? tr('Expand sidebar') : tr('Collapse sidebar')}>
           {collapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
         </button>
       </div>

@@ -30,12 +30,11 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   return <>{children}</>;
 };
 
-export const App: React.FC = () => (
-  <QueryClientProvider client={queryClient}>
-    <LanguageProvider>
-      <AuthProvider>
-        <AutosaveProvider>
-          <BrowserRouter>
+const Pages: React.FC = () => {
+  const { language } = useLanguage();
+  return (
+    // Redrawn when the language changes, so every text and date follows
+          <BrowserRouter key={language}>
             <Suspense fallback={<Loading label="" />}>
               <Routes>
                 <Route path="/auth" element={<AuthPage />} />
@@ -54,6 +53,15 @@ export const App: React.FC = () => (
               </Routes>
             </Suspense>
           </BrowserRouter>
+  );
+};
+
+export const App: React.FC = () => (
+  <QueryClientProvider client={queryClient}>
+    <LanguageProvider>
+      <AuthProvider>
+        <AutosaveProvider>
+          <Pages />
         </AutosaveProvider>
       </AuthProvider>
     </LanguageProvider>

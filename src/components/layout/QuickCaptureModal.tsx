@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { addDays, format, isValid, parseISO } from 'date-fns';
+import { addDays, isValid, parseISO } from 'date-fns';
+import { format } from '../../i18n/date';
 import { X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { DEFAULT_TIME_SLOTS, quickAddTodoToDay } from '../../lib/dataService';
 import { settleSaves } from '../../lib/autosave';
-import { CATEGORIES, DURATIONS, formatMinutes } from '../../lib/formatters';
+import { CATEGORIES, DURATIONS, formatMinutes, slotLabel } from '../../lib/formatters';
 import { useToday } from '../../lib/useToday';
 import { DateInput } from '../fields';
 import { Notice } from '../ui';
+import { tr } from '../../i18n/tr';
 
 const isDate = (value: string | null): value is string => Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value) && isValid(parseISO(value)));
 
@@ -37,7 +39,7 @@ export const QuickCaptureModal: React.FC<{ onClose: () => void }> = ({ onClose }
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
 
-  const dayName = date === today ? 'today' : date === tomorrow ? 'tomorrow' : format(parseISO(date), 'EEE d MMM');
+  const dayName = date === today ? tr('today') : date === tomorrow ? tr('tomorrow') : format(parseISO(date), 'EEE d MMM');
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,13 +49,13 @@ export const QuickCaptureModal: React.FC<{ onClose: () => void }> = ({ onClose }
       await settleSaves();
       await quickAddTodoToDay(user.id, date, text.trim(), { estimated_minutes: minutes, category, scheduled_slot: slot || null });
       window.dispatchEvent(new CustomEvent('todo_captured', { detail: { date } }));
-      setMessage({ tone: 'success', text: `Added “${text.trim()}” to ${dayName}${slot ? ` at ${slot}` : ''}.` });
+      setMessage({ tone: 'success', text: slot ? tr('Added “{0}” to {1} at {2}.', text.trim(), dayName, slotLabel(slot)) : tr('Added “{0}” to {1}.', text.trim(), dayName) });
       setText('');
       setSlot('');
       document.getElementById('capture-text')?.focus();
     } catch (err) {
       console.error('Could not add the task:', err);
-      setMessage({ tone: 'danger', text: 'The task was not added. Try again.' });
+      setMessage({ tone: 'danger', text: tr('The task was not added. Try again.') });
     } finally {
       setBusy(false);
     }
@@ -78,10 +80,10 @@ export const QuickCaptureModal: React.FC<{ onClose: () => void }> = ({ onClose }
       <form onSubmit={submit} className="space-y-4 p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="capture-title" className="text-heading">Add a task</h2>
+            <h2 id="capture-title" className="text-heading">{tr('Add a task')}</h2>
             <p className="text-label text-muted">{format(parseISO(date), 'EEEE, d MMMM')}</p>
           </div>
-          <button type="button" onClick={() => dialogRef.current?.close()} className="btn btn-icon -mr-2 -mt-1" aria-label="Close">
+          <button type="button" onClick={() => dialogRef.current?.close()} className="btn btn-icon -mr-2 -mt-1" aria-label={tr('Close')}>
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -89,32 +91,32 @@ export const QuickCaptureModal: React.FC<{ onClose: () => void }> = ({ onClose }
         {message && <Notice tone={message.tone}>{message.text}</Notice>}
 
         <div>
-          <label htmlFor="capture-text" className="label">What needs doing?</label>
-          <input id="capture-text" autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="Call the supplier" className="field" />
+          <label htmlFor="capture-text" className="label">{tr('What needs doing?')}</label>
+          <input id="capture-text" autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder={tr('Call the supplier')} className="field" />
         </div>
 
         <fieldset>
-          <legend className="label">Day</legend>
+          <legend className="label">{tr('Day')}</legend>
           <div className="grid grid-cols-3 gap-2">
-            {day('Today', today)}
-            {day('Tomorrow', tomorrow)}
-            <button type="button" aria-pressed={picking} onClick={() => setPicking(true)} className={pill(picking)}>Pick a date</button>
+            {day(tr('Today'), today)}
+            {day(tr('Tomorrow'), tomorrow)}
+            <button type="button" aria-pressed={picking} onClick={() => setPicking(true)} className={pill(picking)}>{tr('Pick a date')}</button>
           </div>
           {picking && (
-            <DateInput label="Date" value={date} onDate={(d) => isDate(d) && setDate(d)} className="mt-2" />
+            <DateInput label={tr('Date')} value={date} onDate={(d) => isDate(d) && setDate(d)} className="mt-2" />
           )}
         </fieldset>
 
         <div>
-          <label htmlFor="capture-slot" className="label">Hour (optional)</label>
+          <label htmlFor="capture-slot" className="label">{tr('Hour (optional)')}</label>
           <select id="capture-slot" value={slot} onChange={(e) => setSlot(e.target.value)} className="field">
-            <option value="">No hour</option>
-            {DEFAULT_TIME_SLOTS.map((s) => <option key={s} value={s}>{s}</option>)}
+            <option value="">{tr('No hour')}</option>
+            {DEFAULT_TIME_SLOTS.map((s) => <option key={s} value={s}>{slotLabel(s)}</option>)}
           </select>
         </div>
 
         <fieldset>
-          <legend className="label">Time needed</legend>
+          <legend className="label">{tr('Time needed')}</legend>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {DURATIONS.map((m) => (
               <button key={m} type="button" aria-pressed={minutes === m} onClick={() => setMinutes(minutes === m ? null : m)} className={pill(minutes === m)}>
@@ -125,18 +127,18 @@ export const QuickCaptureModal: React.FC<{ onClose: () => void }> = ({ onClose }
         </fieldset>
 
         <fieldset>
-          <legend className="label">Category</legend>
+          <legend className="label">{tr('Category')}</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {Object.entries(CATEGORIES).map(([id, label]) => (
               <button key={id} type="button" aria-pressed={category === id} onClick={() => setCategory(category === id ? null : id)} className={pill(category === id)}>
-                {label}
+                {tr(label)}
               </button>
             ))}
           </div>
         </fieldset>
 
         <button type="submit" disabled={!text.trim() || busy} className="btn btn-primary w-full">
-          {busy ? 'Adding' : `Add to ${dayName}`}
+          {busy ? tr('Adding') : tr('Add to {0}', dayName)}
         </button>
       </form>
     </dialog>

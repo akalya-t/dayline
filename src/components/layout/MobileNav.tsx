@@ -6,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { isDemoMode } from '../../lib/supabase';
 import { DEMO_USERS } from '../../lib/demoUsers';
 import { ADMIN_NAV, DAY_NAV, SETTINGS_NAV, WORK_NAV } from './navigation';
+import { tr } from '../../i18n/tr';
 
 const TABS = [
   { path: '/', key: 'home', icon: Sun },
@@ -52,7 +53,7 @@ export const MobileNav: React.FC<{ onOpenQuickCapture: () => void; onOpenSearch:
                 <p className="truncate font-heading text-title font-bold">{profile?.name || user?.name}</p>
                 <p className="truncate text-caption text-muted">{profile?.business_name || user?.email}</p>
               </div>
-              <button type="button" autoFocus onClick={close} className="btn btn-icon" aria-label="Close menu">
+              <button type="button" autoFocus onClick={close} className="btn btn-icon" aria-label={tr('Close menu')}>
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -76,7 +77,7 @@ export const MobileNav: React.FC<{ onOpenQuickCapture: () => void; onOpenSearch:
             ))}
             {isDemoMode && (
               <div className="mt-2 flex items-center gap-1 border-t border-divider pt-2">
-                <span className="px-3 text-caption text-muted">Demo</span>
+                <span className="px-3 text-caption text-muted">{tr('Demo')}</span>
                 {([1, 2, 3] as const).map((i) => (
                   <button key={i} type="button" onClick={() => { close(); void switchDemoUser(i); }} className="btn btn-text flex-1">
                     {DEMO_USERS[i].label}
@@ -92,7 +93,7 @@ export const MobileNav: React.FC<{ onOpenQuickCapture: () => void; onOpenSearch:
       )}
 
       <nav
-        aria-label="Main"
+        aria-label={tr('Main')}
         className="no-print fixed inset-x-0 bottom-0 z-40 flex border-t border-divider bg-surface md:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >

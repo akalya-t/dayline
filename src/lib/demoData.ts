@@ -1,5 +1,6 @@
 /** Sample content for demo accounts. Loaded only in demo mode and kept in this browser. */
-import { addDays, format } from 'date-fns';
+import { addDays } from 'date-fns';
+import { format } from '../i18n/date';
 import { brandConfig } from '../config/brand.config';
 import { DEMO_USERS } from './demoUsers';
 import { hasLocalRows, stableId, updateProfileRow, upsert } from './store';

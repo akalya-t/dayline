@@ -1,5 +1,6 @@
 import React from 'react';
 import { brandConfig } from '../../config/brand.config';
+import { tr } from '../../i18n/tr';
 
 const { poweredBy } = brandConfig;
 
@@ -14,13 +15,13 @@ const ICONS: Record<keyof typeof poweredBy.socials, string> = {
 export const PoweredBy: React.FC<{ className?: string }> = ({ className = '' }) => (
   <footer className={`no-print flex flex-wrap items-center justify-between gap-x-4 text-caption text-muted ${className}`}>
     <a href={poweredBy.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-1 hover:text-primary-hover">
-      Powered by <span className="font-semibold text-ink underline underline-offset-4">{poweredBy.name}</span>
-      <span className="sr-only"> (opens in a new tab)</span>
+      {tr('Powered by')}{' '}<span className="font-semibold text-ink underline underline-offset-4">{poweredBy.name}</span>
+      <span className="sr-only">{' '}{tr('(opens in a new tab)')}</span>
     </a>
     <ul className="-mr-3 flex">
       {(Object.keys(poweredBy.socials) as (keyof typeof poweredBy.socials)[]).map((name) => (
         <li key={name}>
-          <a href={poweredBy.socials[name]} target="_blank" rel="noopener noreferrer" aria-label={`${poweredBy.name} on ${name} (opens in a new tab)`} className="btn btn-icon">
+          <a href={poweredBy.socials[name]} target="_blank" rel="noopener noreferrer" aria-label={tr('{0} on {1} (opens in a new tab)', poweredBy.name, name)} className="btn btn-icon">
             <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true"><path d={ICONS[name]} /></svg>
           </a>
         </li>

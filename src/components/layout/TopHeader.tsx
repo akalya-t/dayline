@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, Bell, CalendarDays, Check, ChevronRight, CloudOff, Download, LogOut, MoreVertical, Plus, Printer, RefreshCw, Search, Settings } from 'lucide-react';
-import { format } from 'date-fns';
+import { format } from '../../i18n/date';
 import { storageKey } from '../../config/brand.config';
 import { useAutosave } from '../../context/AutosaveContext';
 import { useAuth } from '../../context/AuthContext';
@@ -9,6 +9,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { getDailyPage, getPastUnfinishedTodos } from '../../lib/dataService';
 import { getReminder } from '../../lib/reminder';
 import { ALL_NAV } from './navigation';
+import { tr, trn } from '../../i18n/tr';
 
 type Menu = 'alerts' | 'more' | null;
 const POPOVER = 'absolute right-0 top-12 z-50 animate-rise overflow-hidden rounded-panel border border-divider bg-surface shadow-float';
@@ -102,16 +103,16 @@ export const TopHeader: React.FC<{ onOpenQuickCapture: () => void; onOpenSearch:
   const total = alerts.open + alerts.checks + alerts.past;
 
   const alertRows = [
-    { text: alerts.open ? `${alerts.open} to-do${alerts.open === 1 ? '' : 's'} left today` : 'All to-dos done', path: '/daily' },
-    { text: alerts.checks ? `${alerts.checks} daily check${alerts.checks === 1 ? '' : 's'} left` : 'All daily checks done', path: '/daily' },
-    ...(alerts.past ? [{ text: `${alerts.past} unfinished from an earlier day`, path: '/daily' }] : []),
-    { text: reminderOn ? `Plan your day at ${reminderTime}` : 'Planning reminder is off', path: '/settings#reminder-settings' },
+    { text: alerts.open ? trn(alerts.open, '{0} to-do left today', '{0} to-dos left today') : tr('All to-dos done'), path: '/daily' },
+    { text: alerts.checks ? trn(alerts.checks, '{0} daily check left', '{0} daily checks left') : tr('All daily checks done'), path: '/daily' },
+    ...(alerts.past ? [{ text: tr('{0} unfinished from an earlier day', alerts.past), path: '/daily' }] : []),
+    { text: reminderOn ? tr('Plan your day at {0}', reminderTime) : tr('Planning reminder is off'), path: '/settings#reminder-settings' },
   ];
 
   return (
     <header className="no-print sticky top-0 z-30 border-b border-divider bg-canvas/95 backdrop-blur">
       <div ref={barRef} className="mx-auto flex h-16 max-w-[1240px] items-center gap-1 px-4 sm:gap-2 sm:px-6 lg:px-8">
-        <h1 ref={titleRef} tabIndex={-1} className="min-w-0 truncate outline-none text-title sm:text-heading">{pageName}</h1>
+        <h1 ref={titleRef} tabIndex={-1} className="line-clamp-2 min-w-0 text-title leading-tight outline-none lg:text-heading">{pageName}</h1>
         <span
           role="status"
           title={saveLabel}
@@ -124,7 +125,7 @@ export const TopHeader: React.FC<{ onOpenQuickCapture: () => void; onOpenSearch:
         <button type="button" onClick={onOpenQuickCapture} className="btn btn-icon lg:hidden" aria-label={t.nav.quickAdd}>
           <Plus className="h-5 w-5" />
         </button>
-        <button type="button" onClick={onOpenQuickCapture} className="btn btn-quiet hidden whitespace-nowrap lg:inline-flex" title="Ctrl+K or Cmd+K">
+        <button type="button" onClick={onOpenQuickCapture} className="btn btn-quiet hidden whitespace-nowrap lg:inline-flex" title={tr('Ctrl+K or Cmd+K')}>
           <Plus className="h-4 w-4" /> {t.nav.quickAdd}
         </button>
 
@@ -133,14 +134,14 @@ export const TopHeader: React.FC<{ onOpenQuickCapture: () => void; onOpenSearch:
         </button>
 
         <div className="relative">
-          <button type="button" onClick={() => toggle('alerts')} className="btn btn-icon relative" aria-label={`Reminders, ${total} open`} aria-expanded={menu === 'alerts'}>
+          <button type="button" onClick={() => toggle('alerts')} className="btn btn-icon relative" aria-label={tr('Reminders, {0} open', total)} aria-expanded={menu === 'alerts'}>
             <Bell className="h-5 w-5" />
             {total > 0 && !dismissed && <span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full border-2 border-canvas bg-accent" />}
           </button>
           {menu === 'alerts' && (
             <div className={`${POPOVER} w-80 max-w-[calc(100vw-2rem)] max-sm:-right-12`}>
               <div className="flex items-center justify-between py-2 pl-4 pr-2">
-                <h2 className="text-title">Reminders</h2>
+                <h2 className="text-title">{tr('Reminders')}</h2>
                 {total > 0 && !dismissed && (
                   <button
                     type="button"
@@ -150,7 +151,7 @@ export const TopHeader: React.FC<{ onOpenQuickCapture: () => void; onOpenSearch:
                       setDismissed(true);
                     }}
                   >
-                    Dismiss
+                    {tr('Dismiss')}
                   </button>
                 )}
               </div>
@@ -175,7 +176,7 @@ export const TopHeader: React.FC<{ onOpenQuickCapture: () => void; onOpenSearch:
         )}
 
         <div className="relative">
-          <button type="button" onClick={() => toggle('more')} className="btn btn-icon" aria-label="More actions" aria-expanded={menu === 'more'}>
+          <button type="button" onClick={() => toggle('more')} className="btn btn-icon" aria-label={tr('More actions')} aria-expanded={menu === 'more'}>
             <MoreVertical className="h-5 w-5" />
           </button>
           {menu === 'more' && (
@@ -183,7 +184,7 @@ export const TopHeader: React.FC<{ onOpenQuickCapture: () => void; onOpenSearch:
               {[
                 { label: t.nav.search, icon: Search, run: () => { setMenu(null); onOpenSearch(); } },
                 { label: t.app.printDownload, icon: Printer, run: print },
-                { label: 'Export data', icon: Download, run: () => go('/settings#export') },
+                { label: tr('Export data'), icon: Download, run: () => go('/settings#export') },
                 { label: t.nav.profileSettings, icon: Settings, run: () => go('/settings') },
                 { label: t.nav.signOut, icon: LogOut, run: () => { setMenu(null); void logout(); } },
               ].map(({ label, icon: Icon, run }) => (

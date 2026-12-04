@@ -1,11 +1,14 @@
 import React from 'react';
-import { format } from 'date-fns';
+import { format } from '../../i18n/date';
 import { brandConfig, brandValue } from '../../config/brand.config';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { tr } from '../../i18n/tr';
 
 /** Wraps every page. On paper it adds the Dayline header and footer. */
 export const PageFrame: React.FC<{ title: string; subtitle?: string; children: React.ReactNode }> = ({ title, subtitle, children }) => {
   const { profile } = useAuth();
+  const { t } = useLanguage();
   const company = brandValue(brandConfig.companyName);
   const logo = profile?.logo_url?.startsWith('https://') ? profile.logo_url : null;
 
@@ -30,8 +33,7 @@ export const PageFrame: React.FC<{ title: string; subtitle?: string; children: R
       {children}
 
       <footer className="print-only mt-4 text-micro text-muted">
-        {[profile?.name, profile?.business_name].filter(Boolean).join(', ')} printed on {format(new Date(), 'd MMMM yyyy')}.{' '}
-        {brandConfig.tagline}
+        {[profile?.name, profile?.business_name].filter(Boolean).join(', ')} {tr('printed on {0}.', format(new Date(), 'd MMMM yyyy'))} {t.app.tagline}
         {company && ` ${company}`}
       </footer>
     </div>

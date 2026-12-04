@@ -7,6 +7,7 @@ import { clearDevice, setCloudUser, syncNow, unsyncedCount } from '../lib/store'
 import { settleSaves } from '../lib/autosave';
 import { DEMO_USERS } from '../lib/demoUsers';
 import { storageKey } from '../config/brand.config';
+import { tr } from '../i18n/tr';
 
 export interface UserSession {
   id: string;
@@ -48,7 +49,7 @@ const demoIndex = (): 1 | 2 | 3 | null => {
 };
 
 function requireClient() {
-  if (!supabase) throw new Error(NOT_CONFIGURED);
+  if (!supabase) throw new Error(tr(NOT_CONFIGURED));
   return supabase;
 }
 
@@ -175,7 +176,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const waiting = unsyncedCount(user.id);
       if (
         waiting &&
-        !window.confirm(`${waiting} change(s) have not reached the cloud yet. Signing out now deletes them. Sign out anyway?`)
+        !window.confirm(tr('{0} change(s) have not reached the cloud yet. Signing out now deletes them. Sign out anyway?', waiting))
       ) {
         return;
       }

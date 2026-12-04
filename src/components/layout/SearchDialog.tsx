@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { settleSaves } from '../../lib/autosave';
 import { buildIndex, searchIndex, type SearchItem } from '../../lib/search';
 import { Notice } from '../ui';
+import { tr } from '../../i18n/tr';
 
 const LIMIT = 40;
 
@@ -56,7 +57,7 @@ export const SearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => 
       onClose={onClose}
       onClick={(e) => e.target === dialogRef.current && dialogRef.current?.close()}
       onKeyDown={onKeyDown}
-      aria-label="Search everything"
+      aria-label={tr('Search everything')}
       className="mx-auto mb-auto mt-[8dvh] w-full max-w-xl rounded-panel border border-divider bg-surface p-0 text-ink shadow-float backdrop:bg-ink/40 max-sm:mx-0 max-sm:mt-0 max-sm:max-w-none max-sm:rounded-t-none"
     >
       <form
@@ -68,9 +69,9 @@ export const SearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => 
       >
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
-          <input id="search-text" autoFocus autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search everything" aria-label="Search everything" className="field pl-10" />
+          <input id="search-text" autoFocus autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr('Search everything')} aria-label={tr('Search everything')} className="field pl-10" />
         </div>
-        <button type="button" onClick={() => dialogRef.current?.close()} className="btn btn-icon" aria-label="Close search">
+        <button type="button" onClick={() => dialogRef.current?.close()} className="btn btn-icon" aria-label={tr('Close search')}>
           <X className="h-5 w-5" />
         </button>
       </form>
@@ -79,14 +80,14 @@ export const SearchDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => 
         {failed
           ? ''
           : !index
-            ? 'Getting your notes ready'
+            ? tr('Getting your notes ready')
             : !query.trim()
-              ? 'To-dos, priorities, schedules, reviews, goals, plans and challenges.'
+              ? tr('To-dos, priorities, schedules, reviews, goals, plans and challenges.')
               : hits.length === 0
-                ? `Nothing found for “${query.trim()}”.`
-                : `${hits.length} found${hits.length > LIMIT ? `, showing the first ${LIMIT}. Add a word to narrow it down` : ''}.`}
+                ? tr('Nothing found for “{0}”.', query.trim())
+                : hits.length > LIMIT ? tr('{0} found, showing the first {1}. Add a word to narrow it down.', hits.length, LIMIT) : tr('{0} found.', hits.length)}
       </p>
-      {failed && <div className="p-3 pt-0"><Notice tone="danger">Search could not load. Check your connection and open it again.</Notice></div>}
+      {failed && <div className="p-3 pt-0"><Notice tone="danger">{tr('Search could not load. Check your connection and open it again.')}</Notice></div>}
 
       {hits.length > 0 && (
         <ul ref={listRef} className="max-h-[60dvh] overflow-y-auto border-t border-divider">
